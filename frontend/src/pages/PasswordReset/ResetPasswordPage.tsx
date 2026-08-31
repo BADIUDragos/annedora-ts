@@ -4,23 +4,23 @@ import { Form, Alert, Button } from "react-bootstrap";
 import Loader from "../../components/Loader";
 import { useResetPassword } from "../../convex/account";
 import { convex } from "../../convex/client";
-import getErrorString from "../../store/errorHandling/getErrorString";
 import { useTranslation } from "react-i18next";
 
+// Always ends with the same message, so the page never tells whether an account exists.
 const ResetPasswordPage = () => {
   const { t } = useTranslation("register");
 
   const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
-  const [resetPasswordRequest, { isSuccess, error, isLoading }] =
-    useResetPassword();
+  const [resetPasswordRequest, { isLoading }] = useResetPassword();
 
   const submitHandler = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
       await resetPasswordRequest({ email: email });
-    } catch (error: any) {
-      console.error("Failed to reset password:", getErrorString(error));
+    } finally {
+      setSubmitted(true);
     }
   };
 
@@ -28,7 +28,7 @@ const ResetPasswordPage = () => {
     <FormContainer xs={12} md={6} className="justify-content-md-center">
       <h1>{t("resetPassword")}</h1>
 
-      {!isSuccess && (
+      {!submitted && (
         <Form onSubmit={submitHandler}>
           <Form.Group controlId="email">
             <Form.Label>{t("enterEmail")}</Form.Label>
@@ -47,8 +47,7 @@ const ResetPasswordPage = () => {
         </Form>
       )}
 
-      {error && <Alert variant="danger">{getErrorString(error)}</Alert>}
-      {isSuccess && (
+      {submitted && (
         <Alert variant="success">
           {t("checkYourEmail")} {convex && `${t("sameBrowser")} ${t("tenMinutes")}`}
         </Alert>
