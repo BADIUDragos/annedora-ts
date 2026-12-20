@@ -78,3 +78,26 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: npm run test
+
+  # After the tests pass on a push to dev, push the Convex functions to the dev Convex box on Railway.
+  deploy-convex-dev:
+    needs: [test-backend, test-frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: convex-dev
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Deploy
+        env:
+          CONVEX_SELF_HOSTED_URL: https://convex-backend-dev-development.up.railway.app
+          CONVEX_SELF_HOSTED_ADMIN_KEY: ${{ secrets.CONVEX_DEV_ADMIN_KEY }}
+        run: npx convex deploy -y
