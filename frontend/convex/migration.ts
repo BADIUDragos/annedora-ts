@@ -3,7 +3,8 @@
 import { createFunctionHandle } from "convex/server";
 import { v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
-import { env, internalMutation, type MutationCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import { env, internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { orderFields, productFields, reviewFields } from "./schema";
 
 export const importProducts = internalMutation({
@@ -174,5 +175,55 @@ export const importOrders = internalMutation({
       }
     }
     return { added, updated: orders.length - added };
+  },
+});
+
+// Reads back one table in the shape the Django export wrote it, for the import script to compare
+// record by record. Only records that came from Django, which have a legacy id.
+const maxRead = 4000;
+
+const readAll = async <T extends "users" | "products" | "reviews" | "orders">(ctx: QueryCtx, table: T) => {
+  const rows = (await ctx.db.query(table).take(maxRead + 1)) as Doc<T>[];
+  if (rows.length > maxRead) throw new Error(`More than ${maxRead} ${table}: read them in parts.`);
+  return rows.filter((row) => row.legacyId !== undefined);
+};
+
+// A record as it was written, without the fields Convex adds and the given links.
+const plain = (doc: object, ...links: string[]) =>
+  Object.fromEntries(Object.entries(doc).filter(([key]) => !key.startsWith("_") && !links.includes(key)));
+
+const legacyIds = async (ctx: QueryCtx, table: "users" | "products") =>
+  new Map((await readAll(ctx, table)).map((row) => [row._id as Id<"users" | "products">, row.legacyId!]));
+
+export const imported = internalQuery({
+  args: { table: v.union(v.literal("users"), v.literal("products"), v.literal("reviews"), v.literal("orders")) },
+  returns: v.array(v.any()),
+  handler: async (ctx, { table }) => {
+    if (table === "users") {
+      return await Promise.all(
+        (await readAll(ctx, "users")).map(async ({ legacyId, name, isStaff, _id }) => ({
+          legacyId,
+          email: await ctx.runQuery(components.authEmail.verifiedEmails.getPrimaryEmail, { userId: _id }),
+          name,
+          isStaff,
+        })),
+      );
+    }
+    if (table === "products") {
+      return (await readAll(ctx, "products")).map((product) => plain(product));
+    }
+    const users = await legacyIds(ctx, "users");
+    if (table === "reviews") {
+      const products = await legacyIds(ctx, "products");
+      return (await readAll(ctx, "reviews")).map((review) => ({
+        ...plain(review, "productId", "userId"),
+        productLegacyId: products.get(review.productId),
+        ...(review.userId && { userLegacyId: users.get(review.userId) }),
+      }));
+    }
+    return (await readAll(ctx, "orders")).map((order) => ({
+      ...plain(order, "userId"),
+      ...(order.userId && { userLegacyId: users.get(order.userId) }),
+    }));
   },
 });
