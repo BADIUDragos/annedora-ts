@@ -2,11 +2,11 @@ import { Container} from "react-bootstrap";
 import ProductForm from "../components/ProductForm";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCreateProductMutation } from "../../../../store/apis/productApi";
+import { useSaveProduct } from "../../../../convex/admin";
 import { ProductState } from "../../../../store/interfaces/productInterfaces";
 
 export const AdminCreateProductPage: React.FC = () => {
-  const [addProduct, { isLoading, isSuccess, error }] = useCreateProductMutation();
+  const [saveProduct, { isLoading, isSuccess, error }] = useSaveProduct();
   const [productData, setProductData] = useState<Partial<ProductState>>({
     id: 0,
     name: "",
@@ -54,14 +54,7 @@ export const AdminCreateProductPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData();
-    Object.entries(productData).forEach(([key, value]) => {
-      formData.append(key, value.toString());
-    });
-    if (image) {
-      formData.append("image", image);
-    }
-    await addProduct(formData);
+    await saveProduct({ product: productData, image });
   };
 
   return (

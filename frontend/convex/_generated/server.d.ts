@@ -30,6 +30,10 @@ import type { DataModel } from "./dataModel.js";
 type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
+  readonly CLOUDINARY_API_KEY: string | undefined;
+  readonly CLOUDINARY_API_SECRET: string | undefined;
+  readonly CLOUDINARY_CLOUD_NAME: string | undefined;
+  readonly CLOUDINARY_FOLDER: string | undefined;
   readonly RECAPTCHA_SECRET_KEY: string | undefined;
   readonly RESEND_API_KEY: string | undefined;
   readonly SENDER_EMAIL: string | undefined;

@@ -15,3 +15,16 @@ export const requireUser = async (ctx: QueryCtx): Promise<Doc<"users">> => {
   if (!user) throw new ConvexError("NOT_SIGNED_IN");
   return user;
 };
+
+// Staff, or null. For queries, like currentUser.
+export const currentStaff = async (ctx: QueryCtx): Promise<Doc<"users"> | null> => {
+  const user = await currentUser(ctx);
+  return user?.isStaff ? user : null;
+};
+
+// For every staff mutation. The pages hide staff tools from customers, but only this keeps them out.
+export const requireStaff = async (ctx: QueryCtx): Promise<Doc<"users">> => {
+  const user = await requireUser(ctx);
+  if (!user.isStaff) throw new ConvexError("NOT_STAFF");
+  return user;
+};

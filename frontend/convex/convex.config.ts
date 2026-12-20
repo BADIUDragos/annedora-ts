@@ -19,6 +19,11 @@ const app = defineApp({
     STRIPE_SECRET_KEY: v.optional(v.string()),
     STRIPE_PUBLISHABLE_KEY: v.optional(v.string()),
     STRIPE_WEBHOOK_SECRET: v.optional(v.string()),
+    // Where staff upload product photos. The folder defaults to Django's, media/images.
+    CLOUDINARY_CLOUD_NAME: v.optional(v.string()),
+    CLOUDINARY_API_KEY: v.optional(v.string()),
+    CLOUDINARY_API_SECRET: v.optional(v.string()),
+    CLOUDINARY_FOLDER: v.optional(v.string()),
   },
 });
 

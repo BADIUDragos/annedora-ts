@@ -1,7 +1,9 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
-import { query } from "./_generated/server";
-import { currentUser } from "./model/users";
+import type { Doc } from "./_generated/dataModel";
+import { env, mutation, query, type MutationCtx } from "./_generated/server";
+import { deliver } from "./model/sender";
+import { currentStaff, currentUser, requireStaff } from "./model/users";
 import { orderFields } from "./schema";
 
 const maxOrders = 200;
@@ -80,5 +82,98 @@ export const byLegacyId = query({
       shippedAt: order.shippedAt,
       deliveredAt: order.deliveredAt,
     };
+  },
+});
+
+// Far above what the shop takes. The staff page sorts and filters them itself.
+const maxStaffOrders = 5000;
+
+// Every paid order, newest first, for staff.
+export const all = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      legacyId: v.number(),
+      customerName: v.string(),
+      totalCents: v.number(),
+      paidAt: v.optional(v.number()),
+      shippedAt: v.optional(v.number()),
+      deliveredAt: v.optional(v.number()),
+    }),
+  ),
+  handler: async (ctx) => {
+    if (!(await currentStaff(ctx))) return [];
+    const orders = await ctx.db.query("orders").withIndex("by_legacyId").order("desc").take(maxStaffOrders);
+    const names = new Map<string, string>();
+    const rows = [];
+    for (const order of orders) {
+      if (order.paidAt === undefined) continue;
+      const { userId } = order;
+      if (userId && !names.has(userId)) names.set(userId, (await ctx.db.get("users", userId))?.name ?? "");
+      rows.push({
+        legacyId: order.legacyId,
+        customerName: userId ? names.get(userId)! : "",
+        totalCents: order.totalCents,
+        paidAt: order.paidAt,
+        shippedAt: order.shippedAt,
+        deliveredAt: order.deliveredAt,
+      });
+    }
+    return rows;
+  },
+});
+
+const paidOrder = async (ctx: MutationCtx, legacyId: number) => {
+  await requireStaff(ctx);
+  const order = await ctx.db
+    .query("orders")
+    .withIndex("by_legacyId", (q) => q.eq("legacyId", legacyId))
+    .unique();
+  if (!order || order.paidAt === undefined) throw new ConvexError("ORDER_NOT_FOUND");
+  return order;
+};
+
+const tellCustomer = async (ctx: MutationCtx, order: Doc<"orders">, step: "shipped" | "delivered") => {
+  const email =
+    order.userId && (await ctx.runQuery(components.authEmail.verifiedEmails.getPrimaryEmail, { userId: order.userId }));
+  if (!email) return;
+  const fr = order.locale === "fr";
+  const pickUp = order.option === "Pick-up";
+  const what = {
+    shipped: fr ? "a été envoyée" : "was shipped",
+    delivered: pickUp ? (fr ? "a été ramassée" : "was picked up") : fr ? "a été livrée" : "was delivered",
+  }[step];
+  const subject = fr ? `Votre commande ${order.legacyId} ${what}` : `Your order ${order.legacyId} ${what}`;
+  await deliver(ctx, {
+    to: email,
+    subject,
+    text: [`${subject}.`, "", fr ? "Merci !" : "Thank you!", "", `${env.SITE_URL ?? ""}/orders/${order.legacyId}`].join("\n"),
+  });
+};
+
+// Doing it again changes nothing and sends nothing.
+export const markShipped = mutation({
+  args: { legacyId: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { legacyId }) => {
+    const order = await paidOrder(ctx, legacyId);
+    if (order.shippedAt !== undefined) return null;
+    await ctx.db.patch("orders", order._id, { shippedAt: Date.now() });
+    await tellCustomer(ctx, order, "shipped");
+    return null;
+  },
+});
+
+// Also marks it shipped, as Django did: a picked-up order is never shipped first.
+export const markDelivered = mutation({
+  args: { legacyId: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { legacyId }) => {
+    const order = await paidOrder(ctx, legacyId);
+    if (order.deliveredAt !== undefined) return null;
+    const now = Date.now();
+    await ctx.db.patch("orders", order._id, { shippedAt: order.shippedAt ?? now, deliveredAt: now });
+    await tellCustomer(ctx, order, "delivered");
+    return null;
   },
 });

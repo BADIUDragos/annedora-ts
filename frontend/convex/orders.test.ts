@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { api, internal } from "./_generated/api";
-import { password, sessionIdentity, linkCode, register, start, type T } from "./test.setup";
+import { importAndSignIn, register, start } from "./test.setup";
 
 const order = {
   legacyId: 1,
@@ -15,20 +15,6 @@ const order = {
   createdAt: 1000,
   paidAt: 1000,
 };
-
-async function importAndSignIn(t: T, legacyId: number, name: string, isStaff = false) {
-  const email = `${name.toLowerCase()}@example.com`;
-  await t.mutation(internal.migration.importUser, { legacyId, email, name, isStaff });
-  const asked = await t.mutation(api.auth.startPasswordRecovery, { email });
-  if (!asked.success) throw new Error(asked.userError.error);
-  const done = await t.mutation(api.auth.completePasswordRecovery, {
-    emailCode: await linkCode(t, email),
-    browserSecret: asked.browserSecret,
-    newPassword: password,
-  });
-  if (done.status !== "complete") throw new Error(done.userError.error);
-  return t.withIdentity(sessionIdentity(done.tokens));
-}
 
 test("a customer sees their own orders, and nobody else's", async () => {
   const t = start();

@@ -1,18 +1,16 @@
 import { Alert, Button, Col, Container, Row, Table } from "react-bootstrap";
 import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
 import { NavLink, useNavigate } from "react-router-dom";
-import {
-  useDeleteProductMutation,
-  useListProductsQuery,
-} from "../../../../store/apis/productApi";
+import { useDeleteProduct } from "../../../../convex/admin";
+import { useProducts } from "../../../../convex/products";
 import Loader from "../../../../components/Loader";
 import getErrorString from "../../../../store/errorHandling/getErrorString";
 
 export const AdminProductsPage = () => {
   const navigate = useNavigate();
 
-  const { data: products, error, isLoading } = useListProductsQuery();
-  const [deleteProduct] = useDeleteProductMutation();
+  const { data: products, error, isLoading } = useProducts();
+  const [deleteProduct, { error: deleteError }] = useDeleteProduct();
 
   if (isLoading) return <Loader />;
   if (error) return <Alert variant="danger">{getErrorString(error)}</Alert>;
@@ -41,6 +39,7 @@ export const AdminProductsPage = () => {
         </Col>
       </Row>
 
+      {deleteError && <Alert variant="danger">{getErrorString(deleteError)}</Alert>}
       <Table striped bordered hover responsive className="table-sm">
         <thead>
           <tr>

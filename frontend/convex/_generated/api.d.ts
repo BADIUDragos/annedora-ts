@@ -20,6 +20,7 @@ import type * as model_sender from "../model/sender.js";
 import type * as model_users from "../model/users.js";
 import type * as orders from "../orders.js";
 import type * as payments from "../payments.js";
+import type * as photos from "../photos.js";
 import type * as products from "../products.js";
 import type * as reviews from "../reviews.js";
 import type * as users from "../users.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   "model/users": typeof model_users;
   orders: typeof orders;
   payments: typeof payments;
+  photos: typeof photos;
   products: typeof products;
   reviews: typeof reviews;
   users: typeof users;

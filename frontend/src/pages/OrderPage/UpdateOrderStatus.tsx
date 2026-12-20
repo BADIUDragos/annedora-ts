@@ -1,8 +1,6 @@
-import { Button, ListGroup } from "react-bootstrap";
-import {
-  useMarkOrderAsDeliveredMutation,
-  useMarkOrderAsShippedMutation,
-} from "../../store/apis/orderApi";
+import { Alert, Button, ListGroup } from "react-bootstrap";
+import getErrorString from "../../store/errorHandling/getErrorString";
+import { useMarkDelivered, useMarkShipped } from "../../convex/admin";
 import { CreatedOrder } from "../../store/interfaces/orderInterfaces";
 import Loader from "../../components/Loader";
 import { useTranslation } from "react-i18next";
@@ -11,10 +9,9 @@ const UpdateOrderStatus: React.FC<CreatedOrder> = (order) => {
 
   const { t } = useTranslation("order")
 
-  const [markOrderAsShipped, { isLoading: isShippingLoading }] =
-    useMarkOrderAsShippedMutation();
-  const [markOrderAsDelivered, { isLoading: isDeliveryLoading }] =
-    useMarkOrderAsDeliveredMutation();
+  const [markOrderAsShipped, { isLoading: isShippingLoading, error: shippingError }] = useMarkShipped();
+  const [markOrderAsDelivered, { isLoading: isDeliveryLoading, error: deliveryError }] = useMarkDelivered();
+  const error = shippingError ?? deliveryError;
 
   const markAsShippedHandler = async () => {
     if (order && window.confirm("Are you sure you shipped this product ?")) {
@@ -30,6 +27,7 @@ const UpdateOrderStatus: React.FC<CreatedOrder> = (order) => {
 
   return (
     <>
+      {error && <Alert variant="danger">{getErrorString(error)}</Alert>}
       <ListGroup>
         {!order.is_shipped && order.order_option === "Shipping" && (
           <ListGroup.Item>

@@ -14,13 +14,8 @@ import { FaCaretDown, FaCaretUp, FaCheck, FaEdit, FaTimes, FaTrash } from "react
 import { NavLink } from "react-router-dom";
 import Loader from "../../../../components/Loader";
 import getErrorString from "../../../../store/errorHandling/getErrorString";
-import {
-  SortDirection,
-  UserPageSize,
-  UserSortField,
-  useDeleteUserMutation,
-  useListUsersQuery,
-} from "../../../../store/apis/usersApi";
+import { SortDirection, UserPageSize, UserSortField } from "../../../../store/apis/usersApi";
+import { useDeleteUser, useUserList } from "../../../../convex/users";
 
 const PAGE_SIZES: UserPageSize[] = [10, 25, 50, 100];
 const DEFAULT_PAGE_SIZE: UserPageSize = 25;
@@ -43,9 +38,9 @@ export const AdminTableUsersPage = () => {
     error: getListError,
     isLoading: getListLoading,
     isFetching,
-  } = useListUsersQuery({ page, pageSize, sort, direction });
+  } = useUserList({ page, pageSize, sort, direction });
   const [deleteUser, { error: deleteError, isLoading: deleteLoading }] =
-    useDeleteUserMutation();
+    useDeleteUser();
 
   const totalPages = data ? Math.max(1, Math.ceil(data.count / pageSize)) : page;
   const currentPage = Math.min(page, totalPages);
