@@ -25,7 +25,7 @@ const Header: React.FC<IHeader> = ({ className }) => {
           <Navbar.Brand as={Link} to="/">
             <Image
               src="/images/logo_header.webp"
-              style={{ width: 400, marginTop: -7 }}
+              style={{ width: 400, maxWidth: "100%", marginTop: -7 }}
               alt="Annedora"
             />
           </Navbar.Brand>
