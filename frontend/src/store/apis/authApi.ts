@@ -22,7 +22,7 @@ const authApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           dispatch(setCredentials({ tokens: data }));
-        } catch (error: unknown) {
+        } catch {
           /* empty */
         }
       },
@@ -38,7 +38,7 @@ const authApi = baseApi.injectEndpoints({
           await queryFulfilled;
           dispatch(logOut());
           dispatch(baseApi.util.resetApiState());
-        } catch (error) {
+        } catch {
           dispatch(logOut());
           dispatch(baseApi.util.resetApiState());
         }
@@ -54,7 +54,7 @@ const authApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           dispatch(setCredentials({ tokens: data }));
-        } catch (error: unknown) {
+        } catch {
           /* empty */
         }
       },

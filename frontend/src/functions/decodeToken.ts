@@ -14,7 +14,7 @@ export function decodeToken(token: string) {
     const decoded = jwtDecode<CustomJwtPayload>(token);
     const { id, first_name, permissions, email, isSuperuser, isStaff } = decoded;
     return { id, first_name, permissions, email, isSuperuser, isStaff };
-  } catch (error) {
+  } catch {
     return null;
   }
 }

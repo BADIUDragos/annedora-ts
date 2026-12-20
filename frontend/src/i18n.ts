@@ -9,6 +9,11 @@ i18n
   .use(initReactI18next)
   .init({
     fallbackLng: 'en',
+    supportedLngs: ['en', 'fr'],
+    detection: {
+      // Drop the region first, or [fr-CA, en] matches 'en' exactly and skips French.
+      convertDetectedLanguage: (lng) => lng.split('-')[0],
+    },
     debug: true,
     interpolation: {
       escapeValue: false,

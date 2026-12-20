@@ -15,14 +15,16 @@ import Payment from "./components/Payment";
 import { useTranslation } from "react-i18next";
 
 const PlaceOrderScreen = () => {
+  const { cartItems } = useCart();
+
+  return cartItems.length === 0 ? <Navigate to={"/"} /> : <PlaceOrder />;
+};
+
+const PlaceOrder = () => {
   const { t, i18n } = useTranslation("order");
 
   const cart = useCart();
   const { prices, option } = useOrder();
-
-  if (cart.cartItems.length === 0) {
-    return <Navigate to={"/"} />;
-  }
 
   const dispatch = useDispatch();
   const { cartItems } = cart;

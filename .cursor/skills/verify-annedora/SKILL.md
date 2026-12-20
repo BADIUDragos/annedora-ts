@@ -17,7 +17,7 @@ Two verification launches must not share one checkout. They would race on genera
 
 ## Launch
 
-The host needs `python3` (3.12 matches CI), `python3-venv`, `node` 18 or newer, and `npm`. This VM needed `apt install python3.12-venv` before `python3 -m venv` would run. Playwright's Chromium install also needs the usual shared libraries (`libnss3`, `libatk`, `libgbm`); launch downloads the browser on first use.
+The host needs `python3` (3.12 matches CI), `python3-venv`, `node` 22.12 or newer, and `npm`. This VM needed `apt install python3.12-venv` before `python3 -m venv` would run. Playwright's Chromium install also needs the usual shared libraries (`libnss3`, `libatk`, `libgbm`); launch downloads the browser on first use.
 
 From the repo that contains this skill:
 
