@@ -42,3 +42,18 @@ export async function register(t: T, email: string, name: string) {
   await person.mutation(api.users.setName, { name });
   return person;
 }
+
+// Imports a Django account, then sets its password through the recovery link, as a customer would.
+export async function importAndSignIn(t: T, legacyId: number, name: string, isStaff = false) {
+  const email = `${name.toLowerCase()}@example.com`;
+  await t.mutation(internal.migration.importUser, { legacyId, email, name, isStaff });
+  const asked = await t.mutation(api.auth.startPasswordRecovery, { email });
+  if (!asked.success) throw new Error(asked.userError.error);
+  const done = await t.mutation(api.auth.completePasswordRecovery, {
+    emailCode: await linkCode(t, email),
+    browserSecret: asked.browserSecret,
+    newPassword: password,
+  });
+  if (done.status !== "complete") throw new Error(done.userError.error);
+  return t.withIdentity(sessionIdentity(done.tokens));
+}

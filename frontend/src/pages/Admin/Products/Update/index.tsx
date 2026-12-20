@@ -3,10 +3,9 @@ import ProductForm from "../components/ProductForm";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ProductState } from "../../../../store/interfaces/productInterfaces";
-import {
-  useGetProductByIdQuery,
-  useUpdateProductMutation,
-} from "../../../../store/apis/productApi";
+import getErrorString from "../../../../store/errorHandling/getErrorString";
+import { useSaveProduct } from "../../../../convex/admin";
+import { useProduct } from "../../../../convex/products";
 
 export const AdminEditProductPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -14,11 +13,11 @@ export const AdminEditProductPage = () => {
     data: product,
     isLoading: isFetching,
     error: fetchError,
-  } = useGetProductByIdQuery(Number(id));
+  } = useProduct(Number(id));
   const [
     updateProduct,
     { isLoading: isUpdating, isSuccess, error: updateError },
-  ] = useUpdateProductMutation();
+  ] = useSaveProduct();
 
   const [productData, setProductData] = useState<Partial<ProductState>>({
     id: 0,
@@ -66,16 +65,7 @@ export const AdminEditProductPage = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData();
-    Object.entries(productData).forEach(([key, value]) => {
-      formData.append(key, value.toString());
-    });
-    if (image) {
-      formData.append("image", image);
-    } else {
-      formData.delete("image");
-    }
-    await updateProduct({ id: Number(id), formData });
+    await updateProduct({ id: Number(id), product: productData, image });
   };
 
   return (
@@ -83,8 +73,8 @@ export const AdminEditProductPage = () => {
       <h1>Update Product</h1>
       {isFetching ? (
         <p>Loading...</p>
-      ) : fetchError ? (
-        <p>Error loading product data: {fetchError.toString()}</p>
+      ) : fetchError || !product ? (
+        <p>Error loading product data: {fetchError ? getErrorString(fetchError) : "not found"}</p>
       ) : (
         <ProductForm
           productData={productData}

@@ -25,5 +25,10 @@
   "INVALID_CART": "Votre panier contient une quantité que nous ne pouvons pas vendre. Veuillez modifier votre panier.",
   "ADDRESS_REQUIRED": "Veuillez indiquer une adresse de livraison.",
   "PAYMENT_UNAVAILABLE": "Le paiement n'est pas disponible pour le moment. Veuillez réessayer dans quelques minutes.",
+  "NOT_STAFF": "Seul le personnel de la boutique peut faire ceci.",
+  "INVALID_PRODUCT": "Veuillez vérifier le produit : il lui faut un nom dans les deux langues, un prix en cents entiers et un stock de 0 ou plus.",
+  "NOT_YOURSELF": "Vous ne pouvez pas retirer votre propre accès au personnel ni supprimer votre propre compte. Demandez à un autre membre du personnel.",
+  "ACCOUNT_NOT_FOUND": "Ce compte n'existe plus.",
+  "PHOTO_UPLOAD_FAILED": "La photo n'a pas pu être téléversée. Veuillez réessayer ou choisir une autre photo.",
   "OTHER_ERROR": "Une erreur est survenue. Veuillez réessayer."
 }

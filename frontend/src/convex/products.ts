@@ -10,7 +10,7 @@ import {
 } from "../store/apis/productApi";
 import type { ProductState } from "../store/interfaces/productInterfaces";
 import { convex } from "./client";
-import { useConvexRequest, type Request } from "./request";
+import { useConvexRequest, type Request, type RequestState } from "./request";
 
 // The shape the pages already use. Django sends a price as text ("15.00"), which is what keeps the
 // two decimals on the page, although ProductState calls it a number.
@@ -39,6 +39,7 @@ export const toProductState = (
 interface Result<Data> {
   data?: Data;
   isLoading: boolean;
+  error?: RequestState["error"];
 }
 
 const useConvexProducts = (): Result<ProductState[]> => {

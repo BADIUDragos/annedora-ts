@@ -1,9 +1,6 @@
 import { Alert, Col, Container, Row, Form, Button } from "react-bootstrap";
 import getErrorString from "../../../../store/errorHandling/getErrorString";
-import {
-  useGetUserByIdQuery,
-  useUpdateUserMutation,
-} from "../../../../store/apis/usersApi";
+import { canChangeEmail, useUpdateUser, useUser } from "../../../../convex/users";
 import { useNavigate, useParams } from "react-router-dom";
 import Loader from "../../../../components/Loader";
 import FormContainer from "../../../../components/FormContainer";
@@ -18,13 +15,12 @@ export const AdminViewUserPage = () => {
     data: user,
     isLoading: getUserLoading,
     error: getUserError,
-    isSuccess: getUserSuccess,
-  } = useGetUserByIdQuery(Number(id));
+  } = useUser(id!);
 
   const [
     updateUser,
-    { isLoading: updateLoading, isSuccess: updateUserSuccess },
-  ] = useUpdateUserMutation();
+    { isLoading: updateLoading, isSuccess: updateUserSuccess, error: updateError },
+  ] = useUpdateUser();
 
   const [username, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -32,7 +28,7 @@ export const AdminViewUserPage = () => {
 
   const submitHandler = async (e: FormEvent) => {
     e.preventDefault();
-    await updateUser({ id: Number(id), data: { first_name: username, email: email, isStaff: isStaff } });
+    await updateUser({ id: id!, name: username, email, isStaff });
   };
 
   useEffect(() => {
@@ -40,12 +36,12 @@ export const AdminViewUserPage = () => {
       navigate('/admin/users')
     }
 
-    if (getUserSuccess) {
+    if (user) {
       setName(user.first_name);
       setEmail(user.email);
       setIsStaff(user.isStaff);
     }
-  }, [getUserSuccess, user]);
+  }, [user, updateUserSuccess, navigate]);
 
   return (
     <Container>
@@ -58,6 +54,9 @@ export const AdminViewUserPage = () => {
       <Row>
         {getUserError && (
           <Alert variant="danger">{getErrorString(getUserError)}</Alert>
+        )}
+        {updateError && (
+          <Alert variant="danger">{getErrorString(updateError)}</Alert>
         )}
       </Row>
 
@@ -78,6 +77,7 @@ export const AdminViewUserPage = () => {
             <Form.Control
               type="email"
               placeholder="john@doe.com"
+              disabled={!canChangeEmail}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             ></Form.Control>

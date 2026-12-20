@@ -25,5 +25,10 @@
   "INVALID_CART": "Your cart has an amount we can't sell. Please change your cart.",
   "ADDRESS_REQUIRED": "Please give a delivery address.",
   "PAYMENT_UNAVAILABLE": "Payment isn't available right now. Please try again in a few minutes.",
+  "NOT_STAFF": "Only the shop's staff can do this.",
+  "INVALID_PRODUCT": "Please check the product: it needs a name in both languages, a price in whole cents and a stock of 0 or more.",
+  "NOT_YOURSELF": "You can't remove your own staff access or your own account. Ask another staff member.",
+  "ACCOUNT_NOT_FOUND": "This account doesn't exist anymore.",
+  "PHOTO_UPLOAD_FAILED": "The photo couldn't be uploaded. Please try again, or choose another photo.",
   "OTHER_ERROR": "Something went wrong. Please try again."
 }

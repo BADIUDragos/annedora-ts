@@ -1,15 +1,15 @@
 import { Alert, Container, FormControl, Tab, Tabs } from "react-bootstrap";
-import { useGetAllOrdersQuery } from "../../../store/apis/orderApi";
+import { useAllOrders } from "../../../convex/admin";
 import Loader from "../../../components/Loader";
 import getErrorString from "../../../store/errorHandling/getErrorString";
 import OrderTable from "../../../components/OrderTable";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { CreatedOrder } from "../../../store/interfaces/orderInterfaces";
+import type { OrderRow } from "../../../convex/orders";
 
 const AdminOrdersPage = () => {
-  const { data: orders, error, isLoading, isError } = useGetAllOrdersQuery();
+  const { data: orders, error, isLoading } = useAllOrders();
 
   const { t } = useTranslation("order");
 
@@ -19,7 +19,7 @@ const AdminOrdersPage = () => {
     return <Loader />;
   }
 
-  if (isError) {
+  if (error) {
     return <Alert variant="danger">{getErrorString(error)}</Alert>;
   }
 
@@ -31,7 +31,7 @@ const AdminOrdersPage = () => {
     );
   }
 
-  const filteredOrders = (orders: CreatedOrder[]) => {
+  const filteredOrders = (orders: OrderRow[]) => {
     return orders.filter((order) =>
       order.user && order.user.first_name
         ? order.user.first_name.toLowerCase().includes(search.toLowerCase())
