@@ -13,6 +13,7 @@ import { setPrices } from "../../store/slices/orderSlice";
 import Loader from "../../components/Loader";
 import Payment from "./components/Payment";
 import { useTranslation } from "react-i18next";
+import { photoUrl } from "../../functions/photoUrl";
 
 const PlaceOrderScreen = () => {
   const { cartItems } = useCart();
@@ -74,7 +75,7 @@ const PlaceOrder = () => {
                       <Row>
                         <Col md={2}>
                           <Image
-                            src={item.image}
+                            src={photoUrl(item.image)}
                             alt={item.name}
                             fluid
                             rounded

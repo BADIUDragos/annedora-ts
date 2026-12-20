@@ -11,32 +11,32 @@ const ProductCategories: React.FC = () => {
     {
       name: t("honey"),
       link: "/products?category=honey",
-      image: "/images/honeyCategory.jpeg",
+      image: "/images/honeyCategory.webp",
     },
     {
       name: t("candles"),
       link: "/products?category=candles",
-      image: "/images/candlesCategory.jpeg",
+      image: "/images/candlesCategory.webp",
     },
     {
       name: t("soaps"),
       link: "/products?category=soaps",
-      image: "/images/soapsCategory.jpeg",
+      image: "/images/soapsCategory.webp",
     },
     {
       name: t("other"),
       link: "/products?category=other",
-      image: "/images/specialCategory.jpeg",
+      image: "/images/specialCategory.webp",
     },
     {
       name: t("materials"),
       link: "/products?category=materials",
-      image: "/images/materialsCategory.png",
+      image: "/images/materialsCategory.webp",
     },
     {
       name: t("events"),
       link: "/products?category=events",
-      image: "/images/eventsCategory.png",
+      image: "/images/eventsCategory.webp",
     },
   ];
 

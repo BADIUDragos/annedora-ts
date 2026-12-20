@@ -3,6 +3,7 @@ import { CreatedOrder } from "../../store/interfaces/orderInterfaces";
 import { useTranslation } from "react-i18next";
 import { Alert, Col, ListGroup, Row, Image } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import { photoUrl } from "../../functions/photoUrl";
 
 const OrderItems: React.FC<CreatedOrder> = (order) => {
   const { t } = useTranslation("order");
@@ -18,7 +19,7 @@ const OrderItems: React.FC<CreatedOrder> = (order) => {
             <ListGroup.Item key={index}>
               <Row>
                 <Col md={2}>
-                  <Image src={item.image} alt={item.name} fluid rounded />
+                  <Image src={photoUrl(item.image)} alt={item.name} fluid rounded />
                 </Col>
 
                 <Col>

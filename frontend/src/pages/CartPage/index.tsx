@@ -19,6 +19,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState, useAuth } from "../../store";
 import { useTranslation } from "react-i18next";
 import { FaTrash } from "react-icons/fa";
+import { photoUrl } from "../../functions/photoUrl";
 
 const CartPage: React.FC = () => {
   const { t, i18n } = useTranslation("cart");
@@ -63,7 +64,7 @@ const CartPage: React.FC = () => {
                 <ListGroup.Item key={item.id}>
                   <Row>
                     <Col md={2}>
-                      <Image src={item.image} alt={item.name} fluid rounded />
+                      <Image src={photoUrl(item.image)} alt={item.name} fluid rounded />
                     </Col>
                     <Col md={3}>
                       <NavLink to={`/products/${item.id}`}>{i18n.language === "en" ? item.name : item.french_name}</NavLink>
