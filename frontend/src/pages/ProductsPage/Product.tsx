@@ -3,13 +3,14 @@ import Rating from '../../components/Rating'
 import { Link } from 'react-router-dom'
 import { ProductState } from "../../store/interfaces/productInterfaces";
 import { useTranslation } from "react-i18next";
+import { photoUrl } from "../../functions/photoUrl";
 
 const Product = (product: ProductState) => {
   const { t, i18n } = useTranslation("home");
   return (
     <Card className="my-3 p-3 rounded" style={{ display: 'flex', flexDirection: 'column' }}>
       <Link to={`/products/${product.id}`}>
-        <Card.Img src={product.image} />
+        <Card.Img src={photoUrl(product.image)} />
       </Link>
       <Card.Body style={{ marginTop: 'auto', flex: 0 }}>
         <Link to={`/products/${product.id}`}>

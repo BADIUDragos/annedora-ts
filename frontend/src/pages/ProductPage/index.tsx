@@ -25,6 +25,7 @@ import { addItemToCart } from "../../store/slices/cartSlice";
 import { useDispatch } from "react-redux";
 import { CartItem } from "../../store/interfaces/cartInterfaces";
 import { useTranslation } from "react-i18next";
+import { photoUrl } from "../../functions/photoUrl";
 
 const ProductPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -110,7 +111,7 @@ const ProductPage = () => {
       <Row>
         <Col md={3}>
           <Image
-            src={productData.image}
+            src={photoUrl(productData.image)}
             alt={productData.name}
             fluid
             
