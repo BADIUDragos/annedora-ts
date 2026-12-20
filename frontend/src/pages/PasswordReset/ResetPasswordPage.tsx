@@ -2,7 +2,8 @@ import { useState } from "react";
 import FormContainer from "../../components/FormContainer";
 import { Form, Alert, Button } from "react-bootstrap";
 import Loader from "../../components/Loader";
-import { useResetPasswordMutation } from "../../store/apis/authApi";
+import { useResetPassword } from "../../convex/account";
+import { convex } from "../../convex/client";
 import getErrorString from "../../store/errorHandling/getErrorString";
 import { useTranslation } from "react-i18next";
 
@@ -12,7 +13,7 @@ const ResetPasswordPage = () => {
   const [email, setEmail] = useState("");
 
   const [resetPasswordRequest, { isSuccess, error, isLoading }] =
-    useResetPasswordMutation();
+    useResetPassword();
 
   const submitHandler = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,7 +50,7 @@ const ResetPasswordPage = () => {
       {error && <Alert variant="danger">{getErrorString(error)}</Alert>}
       {isSuccess && (
         <Alert variant="success">
-          {t("checkYourEmail")}
+          {t("checkYourEmail")} {convex && `${t("sameBrowser")} ${t("tenMinutes")}`}
         </Alert>
       )}
       {isLoading && <Loader />}

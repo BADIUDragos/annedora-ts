@@ -3,11 +3,7 @@ import { useLocation } from "react-router-dom";
 import FormContainer from "../../components/FormContainer";
 import { Alert, Button, Form } from "react-bootstrap";
 import Loader from "../../components/Loader";
-import {
-  useUpdatePasswordMutation,
-  useValidateTokenQuery,
-} from "../../store/apis/authApi";
-import { UpdatePasswordInterface } from "../../store/interfaces/authInterfaces";
+import { useNewPassword } from "../../convex/account";
 import getErrorString from "../../store/errorHandling/getErrorString";
 import { useTranslation } from "react-i18next";
 
@@ -17,43 +13,21 @@ const ChangePasswordScreen = () => {
 
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
-  const uid = searchParams.get("uid") ?? "";
-  const token = searchParams.get("token") ?? "";
-
-  const validateTokenParameters = { uid, token };
-
-  const {
-    isLoading: validateLoading,
-    error: validateError,
-    isSuccess: validateSuccess,
-  } = useValidateTokenQuery(validateTokenParameters);
+  const { link, save, saving } = useNewPassword(searchParams);
+  const error = link.error ?? saving.error;
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const passwordData: UpdatePasswordInterface = {
-    password: password,
-    uid: uid,
-    token: token,
-  };
-
   const [message, setMessage] = useState("");
-
-  const [
-    updatePassword,
-    { isSuccess: updateSuccess, error: updateError, isLoading: updateLoading },
-  ] = useUpdatePasswordMutation();
 
   const submitHandler = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (password !== confirmPassword) {
       setMessage("Passwords do not match.");
-    } else if (validateSuccess) {
-      try {
-        await updatePassword(passwordData).unwrap();
-      } catch (error) {
-        console.error("Error updating password:", error);
-      }
+    } else {
+      setMessage("");
+      await save(password);
     }
   };
 
@@ -61,9 +35,9 @@ const ChangePasswordScreen = () => {
     <FormContainer xs={12} md={6} className="justify-content-md-center">
       <h1>{t("changePassword")}</h1>
 
-      {validateLoading && <Loader />}
+      {link.isLoading && <Loader />}
 
-      {!updateLoading && !validateError && !validateLoading && !updateSuccess && (
+      {!saving.isLoading && !saving.isSuccess && !link.error && !link.isLoading && (
         <Form onSubmit={submitHandler}>
           <Form.Group controlId="password">
             <Form.Label>{t("newPassword")}:</Form.Label>
@@ -100,19 +74,11 @@ const ChangePasswordScreen = () => {
         </Form>
       )}
 
-      {updateError && (
-        <Alert variant="danger">{getErrorString(updateError)}</Alert>
-      )}
-      {validateError && (
-        <Alert variant="danger">{getErrorString(validateError)}</Alert>
-      )}
-      {updateError && (
-        <Alert variant="danger">{getErrorString(updateError)}</Alert>
-      )}
-      {updateSuccess && (
+      {error && <Alert variant="danger">{getErrorString(error)}</Alert>}
+      {saving.isSuccess && (
         <Alert variant="success">{t("changeSuccess")}</Alert>
       )}
-      {updateLoading && <Loader />}
+      {saving.isLoading && <Loader />}
     </FormContainer>
   );
 };

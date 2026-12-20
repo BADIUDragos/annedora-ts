@@ -1,7 +1,7 @@
 import { Alert, Col, ListGroup, Row, Container } from "react-bootstrap";
 import { useParams } from "react-router-dom";
 import Loader from "../../components/Loader";
-import { useGetOrderByIdQuery } from "../../store/apis/orderApi";
+import { useOrderById } from "../../convex/orders";
 import ProtectedComponent from "../../components/ProtectedComponent";
 import getErrorString from "../../store/errorHandling/getErrorString";
 import { useTranslation } from "react-i18next";
@@ -14,11 +14,11 @@ import UpdateOrderStatus from "./UpdateOrderStatus";
 const OrderPage = () => {
   const { id } = useParams<{ id: string }>();
 
-  const { data: order, error, isError } = useGetOrderByIdQuery(Number(id));
+  const { data: order, error } = useOrderById(Number(id));
 
   const { t } = useTranslation("order");
 
-  if (isError) {
+  if (error) {
     return (
       <Container>
         <Alert variant="danger">{getErrorString(error)}</Alert>

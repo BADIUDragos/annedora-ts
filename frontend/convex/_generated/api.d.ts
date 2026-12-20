@@ -9,9 +9,15 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as contact from "../contact.js";
 import type * as emails from "../emails.js";
 import type * as migration from "../migration.js";
+import type * as model_names from "../model/names.js";
+import type * as model_sender from "../model/sender.js";
+import type * as model_users from "../model/users.js";
+import type * as orders from "../orders.js";
 import type * as products from "../products.js";
+import type * as reviews from "../reviews.js";
 import type * as users from "../users.js";
 
 import type {
@@ -22,9 +28,15 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  contact: typeof contact;
   emails: typeof emails;
   migration: typeof migration;
+  "model/names": typeof model_names;
+  "model/sender": typeof model_sender;
+  "model/users": typeof model_users;
+  orders: typeof orders;
   products: typeof products;
+  reviews: typeof reviews;
   users: typeof users;
 }>;
 

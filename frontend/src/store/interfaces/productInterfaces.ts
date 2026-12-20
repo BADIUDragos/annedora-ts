@@ -1,6 +1,5 @@
 interface Review {
-  id: number;
-  user: number;
+  id: number | string;
   name: string;
   rating: number;
   comment: string;

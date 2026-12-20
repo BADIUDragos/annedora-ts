@@ -1,9 +1,10 @@
-import { getAuthUserId } from "@convex-dev/auth/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
-import { query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
+import { isValidName } from "./model/names";
+import { currentUser, requireUser } from "./model/users";
 
-// The signed-in person, or null. The caller never says who they are: the session does.
+// The signed-in person, or null.
 export const me = query({
   args: {},
   returns: v.union(
@@ -16,12 +17,22 @@ export const me = query({
     }),
   ),
   handler: async (ctx) => {
-    const userId = await getAuthUserId<"users">(ctx);
-    const user = userId && (await ctx.db.get("users", userId));
+    const user = await currentUser(ctx);
     if (!user) return null;
     const email = await ctx.runQuery(components.authEmail.verifiedEmails.getPrimaryEmail, {
       userId: user._id,
     });
     return { id: user._id, name: user.name, email, isStaff: user.isStaff };
+  },
+});
+
+export const setName = mutation({
+  args: { name: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { name }) => {
+    const user = await requireUser(ctx);
+    if (!isValidName(name)) throw new ConvexError("INVALID_NAME");
+    await ctx.db.patch("users", user._id, { name: name.trim() });
+    return null;
   },
 });

@@ -1,8 +1,9 @@
-import { Col, Container, Form, Row } from "react-bootstrap";
+import { Alert, Col, Container, Form, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import FormContainer from "../../components/FormContainer";
-import { useState, useEffect } from "react";
-import { useMakeContactMutation } from "../../store/apis/contactApi";
+import { useState, useEffect, useRef } from "react";
+import { useContact } from "../../convex/contact";
+import getErrorString from "../../store/errorHandling/getErrorString";
 import { ContactState } from "../../store/interfaces/contactInterface";
 import Loader from "../../components/Loader";
 import BeeButton from "../../components/BeeButton";
@@ -13,8 +14,7 @@ const PollinationContactPage: React.FC = () => {
   const { t } = useTranslation("pollination");
   const navigate = useNavigate();
 
-  const [makeContact, { isLoading, isSuccess }] =
-    useMakeContactMutation();
+  const [makeContact, { isLoading, isSuccess, error }] = useContact();
 
   const [formData, setFormData] = useState<ContactState>({
     name: "",
@@ -24,6 +24,7 @@ const PollinationContactPage: React.FC = () => {
     produce: "",
   });
 
+  const recaptcha = useRef<ReCAPTCHA>(null);
   const [captchaValue, setCaptchaValue] = useState<string | null>(null);
 
 
@@ -42,14 +43,10 @@ const PollinationContactPage: React.FC = () => {
       return;
     }
 
-    const data = new FormData();
-    Object.entries(formData).forEach(([key, value]) => {
-      data.append(key, value);
-    });
-
-    data.append("recaptcha_token", captchaValue);
-
-    await makeContact(data);
+    await makeContact({ form: formData, recaptchaToken: captchaValue });
+    // Google accepts a token once, so another try needs a new one.
+    recaptcha.current?.reset();
+    setCaptchaValue(null);
   };
 
   useEffect(() => {
@@ -140,10 +137,17 @@ const PollinationContactPage: React.FC = () => {
 
                 <Container className="d-flex justify-content-center mt-3">
                   <ReCAPTCHA
+                    ref={recaptcha}
                     sitekey="6LdEMccqAAAAAHe-x4rL1qB2UKynRrM9e-5vZKnk"
                     onChange={(value) => setCaptchaValue(value)}
                   />
                 </Container>
+
+                {error && (
+                  <Alert variant="danger" className="mt-3">
+                    {getErrorString(error)}
+                  </Alert>
+                )}
 
                 {isLoading ? (
                   <Loader

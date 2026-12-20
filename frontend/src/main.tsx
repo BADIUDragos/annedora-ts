@@ -2,8 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.tsx";
 
-import { ConvexProvider } from "convex/react";
+import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { Provider } from "react-redux";
+import { api } from "../convex/_generated/api";
 import { convex } from "./convex/client";
 import setupStore from "./store";
 
@@ -13,9 +14,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <Provider store={setupStore()}>
     <React.StrictMode>
       {convex ? (
-        <ConvexProvider client={convex}>
+        <ConvexAuthProvider client={convex} api={api.auth}>
           <App />
-        </ConvexProvider>
+        </ConvexAuthProvider>
       ) : (
         <App />
       )}
