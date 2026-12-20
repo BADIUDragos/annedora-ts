@@ -55,6 +55,9 @@ jobs:
         env:
           SECRET_KEY: dummy
           TIME_ZONE: UTC
+          CLOUDINARY_CLOUD_NAME: dummy
+          CLOUDINARY_API_KEY: dummy
+          CLOUDINARY_API_SECRET: dummy
           DATABASE_URL: postgres://annedora:annedora@localhost:5432/annedora
         run: |
           python manage.py test --noinput --verbosity 1 2>&1 | tee test-output.txt
