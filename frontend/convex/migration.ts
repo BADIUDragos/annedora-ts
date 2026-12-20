@@ -1,0 +1,96 @@
+// Brings Django's records over. All internal: run with `npx convex run`, never from a browser.
+// Each can be run again: a record that is already here is updated, not added twice.
+import { createFunctionHandle } from "convex/server";
+import { v } from "convex/values";
+import { components, internal } from "./_generated/api";
+import { env, internalMutation } from "./_generated/server";
+import { productFields } from "./schema";
+
+export const importProducts = internalMutation({
+  args: { products: v.array(productFields) },
+  returns: v.object({ added: v.number(), updated: v.number() }),
+  handler: async (ctx, { products }) => {
+    let added = 0;
+    for (const product of products) {
+      const { legacyId, priceCents, countInStock } = product;
+      if (![legacyId, priceCents, countInStock].every((n) => Number.isInteger(n) && n >= 0)) {
+        throw new Error(`Product ${legacyId} has a price, stock or id that is not a whole number.`);
+      }
+      const existing = await ctx.db
+        .query("products")
+        .withIndex("by_legacyId", (q) => q.eq("legacyId", legacyId))
+        .unique();
+      if (existing) {
+        await ctx.db.replace("products", existing._id, product);
+      } else {
+        await ctx.db.insert("products", product);
+        added++;
+      }
+    }
+    return { added, updated: products.length - added };
+  },
+});
+
+// Adds one account with its email already verified. The person sets a password from the reset
+// page, so only whoever receives mail at the address can get in.
+// Convex Auth allows 20 of these an hour from one address. Past that, run the rest an hour later.
+export const importUser = internalMutation({
+  args: { legacyId: v.number(), email: v.string(), name: v.string(), isStaff: v.boolean() },
+  returns: v.object({ userId: v.id("users"), added: v.boolean() }),
+  handler: async (ctx, { legacyId, email, name, isStaff }) => {
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("by_legacyId", (q) => q.eq("legacyId", legacyId))
+      .unique();
+    if (existing) {
+      await ctx.db.patch("users", existing._id, { name, isStaff });
+      return { userId: existing._id, added: false };
+    }
+
+    const userId = await ctx.db.insert("users", { legacyId, name, isStaff });
+
+    // Convex Auth only records an address that passes its own email check. This runs that check
+    // and answers it here, in one transaction: if any step fails, nothing is written.
+    const { signUp } = components.authEmail.challenge;
+    const started = await ctx.runMutation(signUp._internal_dangerous_start, {
+      userId,
+      email,
+      url: `${env.SITE_URL ?? "http://localhost:5173"}/validate-email`,
+      emailSender: {
+        kind: "resend",
+        sendEmailHandle: await createFunctionHandle(internal.emails.keepUnsent),
+        from: "import",
+        apiKey: "",
+        initialBackoffMs: 0,
+        retryAttempts: 0,
+      },
+    });
+    if (!started.success) throw new Error(`User ${legacyId}: ${started.userError.error}`);
+    const kept = await ctx.db
+      .query("unsentEmails")
+      .withIndex("by_to", (q) => q.eq("to", email))
+      .order("desc")
+      .first();
+    const code = kept?.text.match(/[?&]code=([^\s&]+)/)?.[1];
+    if (!kept || !code) throw new Error(`User ${legacyId}: no verification code.`);
+    await ctx.db.delete("unsentEmails", kept._id);
+    const completed = await ctx.runMutation(signUp.complete, {
+      emailCode: decodeURIComponent(code),
+      browserSecret: started.browserSecret,
+    });
+    if (!completed.success) throw new Error(`User ${legacyId}: ${completed.userError.error}`);
+
+    // A password nobody knows. Signing in to an account that has none is a server error, so without
+    // this a customer who has not reset theirs would see a crash instead of "wrong password".
+    const locked = await ctx.runMutation(components.authPassword.public._internal_dangerous_setPassword, {
+      userId,
+      password: `${crypto.randomUUID()}${crypto.randomUUID()}`,
+      minimumLength: 72,
+    });
+    if (!locked.success) throw new Error(`User ${legacyId}: ${locked.userError.error}`);
+
+    // Convex Auth keeps the list of user ids it may sign in.
+    await ctx.runMutation(components.auth.public.markUserIdCreated, { userId });
+    return { userId, added: true };
+  },
+});

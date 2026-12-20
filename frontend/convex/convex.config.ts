@@ -1,0 +1,23 @@
+import authEmail from "@convex-dev/auth/components/email/convex.config.js";
+import authPassword from "@convex-dev/auth/components/password/convex.config.js";
+import auth from "@convex-dev/auth/convex.config.js";
+import resend from "@convex-dev/resend/convex.config.js";
+import { defineApp } from "convex/server";
+import { v } from "convex/values";
+
+const app = defineApp({
+  env: {
+    // Without a key no email is sent: emails.ts keeps it in a private table instead.
+    RESEND_API_KEY: v.optional(v.string()),
+    SENDER_EMAIL: v.optional(v.string()),
+    // The shop's address, which emailed links open.
+    SITE_URL: v.optional(v.string()),
+  },
+});
+
+app.use(auth);
+app.use(authPassword);
+app.use(authEmail);
+app.use(resend);
+
+export default app;
