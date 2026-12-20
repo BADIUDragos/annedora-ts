@@ -67,7 +67,7 @@ def create_order(request):
             product.count_in_stock -= int(item.qty)
             product.save()
 
-            order_created.send(sender=Order, order=order)
+        order_created.send(sender=Order, order=order)
 
         serializer = OrderSerializer(order, many=False)
 
