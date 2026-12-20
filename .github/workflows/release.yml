@@ -6,6 +6,11 @@ on:
       - dev
       - prod
 
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
