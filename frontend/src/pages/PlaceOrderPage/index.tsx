@@ -6,10 +6,7 @@ import OrderSummary from "../../components/OrderSummary";
 import ToggleChoice from "../../components/ToggleChoice";
 import { useCart } from "../../store/hooks/cartHooks";
 import { useOrder } from "../../store/hooks/orderHooks";
-import { useDispatch } from "react-redux";
-import { useGetTotalMutation } from "../../store/apis/orderApi";
-import { useEffect } from "react";
-import { setPrices } from "../../store/slices/orderSlice";
+import { useQuote } from "../../convex/checkout";
 import Loader from "../../components/Loader";
 import Payment from "./components/Payment";
 import { useTranslation } from "react-i18next";
@@ -25,30 +22,8 @@ const PlaceOrder = () => {
   const { t, i18n } = useTranslation("order");
 
   const cart = useCart();
-  const { prices, option } = useOrder();
-
-  const dispatch = useDispatch();
-  const { cartItems } = cart;
-
-  const [getTotal, { isLoading }] = useGetTotalMutation();
-
-  useEffect(() => {
-    const fetchTotal = async () => {
-      const items = cartItems.map((item) => ({
-        id: item.id,
-        qty: item.qty,
-      }));
-
-      try {
-        const fetchedPrices = await getTotal({ items, option }).unwrap();
-        dispatch(setPrices(fetchedPrices));
-      } catch (error) {
-        console.error("Failed to fetch prices:", error);
-      }
-    };
-
-    fetchTotal();
-  }, [option, cartItems, getTotal]);
+  const { option } = useOrder();
+  const { prices, shortages, isLoading } = useQuote(cart.cartItems, option);
 
   return (
     <Container>
@@ -112,7 +87,16 @@ const PlaceOrder = () => {
             </p>
           )}
           {isLoading ? <Loader /> : <OrderSummary {...prices} />}
-          {typeof prices.total === "number" ? (
+          {shortages.length > 0 ? (
+            <Alert variant="warning">
+              {shortages.map((short) => (
+                <div key={short.id}>
+                  {t("onlyLeft", { count: short.left, name: i18n.language === "en" ? short.name : short.french_name })}
+                </div>
+              ))}
+              <Link to="/cart">{t("changeCart")}</Link>
+            </Alert>
+          ) : typeof prices.total === "number" ? (
             <Payment amount={prices.total} />
           ) : (
             <Loader />

@@ -3,24 +3,19 @@ import { PaymentElement, AddressElement } from "@stripe/react-stripe-js";
 import { Form, Button, Alert } from "react-bootstrap";
 import { useStripe, useElements } from "@stripe/react-stripe-js";
 import { useNavigate } from "react-router-dom";
-import { useCreateOrderMutation } from "../../../store/apis/orderApi";
-import { useCart } from "../../../store/hooks/cartHooks";
-import { useOrder } from "../../../store/hooks/orderHooks";
-import { OrderCreationRequest } from "../../../store/interfaces/orderInterfaces";
+import { useFinishOrder } from "../../../convex/checkout";
 import { useDispatch } from "react-redux";
 import { resetOrder } from "../../../store/slices/orderSlice";
 import { clearCart } from "../../../store/slices/cartSlice";
 import { useTranslation } from "react-i18next";
 
-const CheckoutForm = () => {
+const CheckoutForm: React.FC<{ orderId?: number }> = ({ orderId: startedOrder }) => {
   const { t } = useTranslation("order");
 
-  const { cartItems, shippingAddress } = useCart();
-  const order = useOrder();
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
-  const [createOrder] = useCreateOrderMutation();
+  const finishOrder = useFinishOrder();
 
   const [message, setMessage] = useState<string | null | undefined>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -48,15 +43,9 @@ const CheckoutForm = () => {
       return;
     }
 
-    const orderData: OrderCreationRequest = {
-      order: order,
-      orderItems: cartItems,
-      shippingAddress: shippingAddress,
-    };
-
     let orderId: number;
     try {
-      orderId = (await createOrder(orderData).unwrap()).id;
+      orderId = await finishOrder(startedOrder);
     } catch (error: any) {
       setMessage(error.data ? error.data.message : error.message);
       setIsProcessing(false);

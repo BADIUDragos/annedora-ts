@@ -21,5 +21,9 @@
   "ORDER_NOT_FOUND": "This order doesn't exist, or it isn't yours.",
   "INVALID_FORM": "Please check the form and fill in every field.",
   "CAPTCHA_FAILED": "The reCAPTCHA check failed. Please try again.",
+  "OUT_OF_STOCK": "Some of your cart is no longer in stock. Please change your cart.",
+  "INVALID_CART": "Your cart has an amount we can't sell. Please change your cart.",
+  "ADDRESS_REQUIRED": "Please give a delivery address.",
+  "PAYMENT_UNAVAILABLE": "Payment isn't available right now. Please try again in a few minutes.",
   "OTHER_ERROR": "Something went wrong. Please try again."
 }

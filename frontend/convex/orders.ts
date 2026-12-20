@@ -10,7 +10,7 @@ const orderView = orderFields
   .omit("userId", "cancelledAt")
   .extend({ customer: v.object({ name: v.string(), email: v.string() }) });
 
-// The signed-in person's latest orders, oldest first.
+// The signed-in person's latest paid orders, oldest first.
 export const mine = query({
   args: {},
   returns: v.array(
@@ -31,7 +31,10 @@ export const mine = query({
       .withIndex("by_userId_and_legacyId", (q) => q.eq("userId", user._id))
       .order("desc")
       .take(maxOrders);
-    return orders.reverse().map(({ legacyId, totalCents, paidAt, shippedAt, deliveredAt }) => ({
+    return orders
+      .filter((order) => order.paidAt !== undefined)
+      .reverse()
+      .map(({ legacyId, totalCents, paidAt, shippedAt, deliveredAt }) => ({
       legacyId,
       customerName: user.name,
       totalCents,
@@ -55,6 +58,8 @@ export const byLegacyId = query({
       .withIndex("by_legacyId", (q) => q.eq("legacyId", legacyId))
       .unique();
     if (!order || (order.userId !== user._id && !user.isStaff)) return null;
+    // A checkout that was never paid, once its time ran out or the customer started again.
+    if (order.cancelledAt !== undefined && order.paidAt === undefined && !user.isStaff) return null;
 
     const { userId } = order;
     const owner = userId && (await ctx.db.get("users", userId));

@@ -69,8 +69,17 @@ export const reviewFields = v.object({
 export default defineSchema({
   products: defineTable(productFields).index("by_legacyId", ["legacyId"]),
 
-  orders: defineTable(orderFields)
+  orders: defineTable(
+    orderFields.extend({
+      // Only on orders placed on Convex. An order is waiting for its payment until it has
+      // `paidAt` or `cancelledAt`; at `expiresAt` the payment is cancelled and the stock returned.
+      paymentIntentId: v.optional(v.string()),
+      expiresAt: v.optional(v.number()),
+      locale: v.optional(v.union(v.literal("en"), v.literal("fr"))),
+    }),
+  )
     .index("by_legacyId", ["legacyId"])
+    .index("by_paymentIntentId", ["paymentIntentId"])
     .index("by_userId_and_legacyId", ["userId", "legacyId"]),
 
   reviews: defineTable(reviewFields)

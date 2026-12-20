@@ -21,5 +21,9 @@
   "ORDER_NOT_FOUND": "Cette commande n'existe pas ou n'est pas la vôtre.",
   "INVALID_FORM": "Veuillez vérifier le formulaire et remplir tous les champs.",
   "CAPTCHA_FAILED": "La vérification reCAPTCHA a échoué. Veuillez réessayer.",
+  "OUT_OF_STOCK": "Une partie de votre panier n'est plus en stock. Veuillez modifier votre panier.",
+  "INVALID_CART": "Votre panier contient une quantité que nous ne pouvons pas vendre. Veuillez modifier votre panier.",
+  "ADDRESS_REQUIRED": "Veuillez indiquer une adresse de livraison.",
+  "PAYMENT_UNAVAILABLE": "Le paiement n'est pas disponible pour le moment. Veuillez réessayer dans quelques minutes.",
   "OTHER_ERROR": "Une erreur est survenue. Veuillez réessayer."
 }
