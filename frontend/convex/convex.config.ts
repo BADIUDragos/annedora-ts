@@ -15,6 +15,10 @@ const app = defineApp({
     // Where the contact form goes. The form refuses to send without this and the reCAPTCHA secret.
     SHOP_EMAIL: v.optional(v.string()),
     RECAPTCHA_SECRET_KEY: v.optional(v.string()),
+    // Stripe's keys. Checkout refuses to start without the secret one.
+    STRIPE_SECRET_KEY: v.optional(v.string()),
+    STRIPE_PUBLISHABLE_KEY: v.optional(v.string()),
+    STRIPE_WEBHOOK_SECRET: v.optional(v.string()),
   },
 });
 

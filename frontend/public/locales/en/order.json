@@ -33,5 +33,9 @@
   "Shipping": "Shipping",
   "payment": "Payment",
   "processing": "Processing ...",
-  "payNow": "Pay now"
+  "payNow": "Pay now",
+  "onlyLeft_one": "Only {{count}} {{name}} left in stock.",
+  "onlyLeft_other": "Only {{count}} {{name}} left in stock.",
+  "onlyLeft_zero": "{{name}} is sold out.",
+  "changeCart": "Change your cart"
 }

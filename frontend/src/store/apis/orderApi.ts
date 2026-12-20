@@ -83,4 +83,4 @@ const orderApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetTotalMutation, useLazyGetStripePublicKeyQuery, useCreatePaymentIntentMutation, useCreateOrderMutation, useGetMyOrdersQuery, useGetOrderByIdQuery, useMarkOrderAsShippedMutation, useMarkOrderAsDeliveredMutation, useGetAllOrdersQuery } = orderApi;
+export const { useGetTotalMutation, useGetStripePublicKeyQuery, useLazyGetStripePublicKeyQuery, useCreatePaymentIntentMutation, useCreateOrderMutation, useGetMyOrdersQuery, useGetOrderByIdQuery, useMarkOrderAsShippedMutation, useMarkOrderAsDeliveredMutation, useGetAllOrdersQuery } = orderApi;

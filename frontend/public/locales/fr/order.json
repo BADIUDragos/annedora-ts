@@ -33,5 +33,9 @@
   "Shipping": "Livraison",
   "payment": "Paiement",
   "processing": "En traitement ...",
-  "payNow": "Payer maintenant"
+  "payNow": "Payer maintenant",
+  "onlyLeft_one": "Il ne reste que {{count}} {{name}} en stock.",
+  "onlyLeft_other": "Il ne reste que {{count}} {{name}} en stock.",
+  "onlyLeft_zero": "{{name}} est épuisé.",
+  "changeCart": "Modifier votre panier"
 }
