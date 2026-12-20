@@ -54,14 +54,22 @@ const CheckoutForm = () => {
       shippingAddress: shippingAddress,
     };
 
+    let orderId: number;
     try {
-      const result = await createOrder(orderData).unwrap();
-      dispatch(clearCart());
-      dispatch(resetOrder());
-      navigate(`/orders/${result.id}`);
+      orderId = (await createOrder(orderData).unwrap()).id;
     } catch (error: any) {
       setMessage(error.data ? error.data.message : error.message);
       setIsProcessing(false);
+      return;
+    }
+
+    try {
+      // Leave first: PlaceOrderScreen sends an empty cart to the home page.
+      await navigate(`/orders/${orderId}`, { flushSync: true });
+    } finally {
+      // The order is paid, so never leave it in the cart to be paid again.
+      dispatch(clearCart());
+      dispatch(resetOrder());
     }
   };
 

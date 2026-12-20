@@ -12,7 +12,7 @@ export const getTokensFromLocalStorage = (): TokensState | null => {
       return null;
     }
     return JSON.parse(tokensString) as TokensState;
-  } catch (error: any) {
+  } catch {
     return null;
   }
 };
