@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Form, Button, Alert, Row, Col } from "react-bootstrap";
 import FormContainer from "../components/FormContainer";
 
-import { useLoginMutation, useAuth } from "../store";
+import { useAuth } from "../store";
+import { useLogin } from "../convex/account";
 import Loader from "../components/Loader";
 import { NavLink, useNavigate } from "react-router-dom";
 import getErrorString from "../store/errorHandling/getErrorString";
@@ -16,7 +17,7 @@ const LoginPage: React.FC = () => {
   const [password, setPassword] = useState("");
   const { userInfo } = useAuth();
 
-  const [triggerLogin, { isLoading, error }] = useLoginMutation();
+  const [triggerLogin, { isLoading, error }] = useLogin();
 
   const navigate = useNavigate();
 

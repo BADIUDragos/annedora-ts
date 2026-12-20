@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../store";
+import Loader from "./Loader";
 import isAuthorized from "./utils/isAuthorized";
 import RequireAtLeastOne from "../interfaces/requireAtLeastOne";
 import { IProtectedComponent } from "./ProtectedComponent";
@@ -19,7 +20,9 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requiredPermissions = [],
   requiredStaff = false,
 }) => {
-  const { userInfo } = useAuth();
+  const { userInfo, isLoading } = useAuth();
+
+  if (isLoading) return <Loader />;
 
   return isAuthorized(userInfo, { requiredPermissions, requiredStaff }) ? (
     <>{children}</>

@@ -1,5 +1,6 @@
 import { Nav, NavDropdown, Navbar } from "react-bootstrap";
-import { useAuth, useLogoutMutation } from "../../store";
+import { useAuth } from "../../store";
+import { useLogout } from "../../convex/account";
 import { Link } from "react-router-dom";
 import { LinkContainer } from "react-router-bootstrap";
 import { FaUser } from "react-icons/fa";
@@ -20,14 +21,10 @@ const Login: React.FC = () => {
 
 const UserMenu: React.FC = () => {
   const { t } = useTranslation("home");
-  const { tokens, userInfo } = useAuth();
-  const [logout] = useLogoutMutation();
+  const { userInfo, isLoading } = useAuth();
+  const logout = useLogout();
 
-  const handleLogout = async () => {
-    if (tokens?.refresh) {
-      logout({ refresh: tokens.refresh });
-    }
-  };
+  if (isLoading) return null;
 
   if (!userInfo) return <Login />;
 
@@ -39,7 +36,7 @@ const UserMenu: React.FC = () => {
             <LinkContainer to={"/orders"}>
               <NavDropdown.Item>{t('myOrders')}</NavDropdown.Item>
             </LinkContainer>
-            <NavDropdown.Item onClick={handleLogout}>{t('logout')}</NavDropdown.Item>
+            <NavDropdown.Item onClick={logout}>{t('logout')}</NavDropdown.Item>
           </NavDropdown>
           {userInfo.isStaff ? (
             <NavDropdown title="Admin" id="adminmenu">

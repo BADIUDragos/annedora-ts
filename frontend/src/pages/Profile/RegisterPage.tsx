@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Form, Button, Row, Col, Alert } from "react-bootstrap";
 import FormContainer from "../../components/FormContainer";
-import { useRegisterMutation } from "../../store/apis/authApi";
+import { useRegister } from "../../convex/account";
+import { convex } from "../../convex/client";
 import Loader from "../../components/Loader";
 import getErrorString from "../../store/errorHandling/getErrorString";
 import { useAuth } from "../../store";
@@ -16,8 +17,7 @@ const RegisterPage: React.FC = () => {
 
   const {userInfo} = useAuth()
 
-  const [register, { isLoading, error }] =
-    useRegisterMutation();
+  const [register, { isLoading, isSuccess, error }] = useRegister();
   const [formState, setFormState] = useState({
     name: "",
     email: "",
@@ -53,6 +53,18 @@ const RegisterPage: React.FC = () => {
       navigate("/");
     }
   }, [navigate, userInfo]);
+
+  // Django signs the person in at once. Convex waits for them to open the emailed link.
+  if (convex && isSuccess) {
+    return (
+      <FormContainer xs={12} md={6} className="justify-content-md-center">
+        <h1>{t("confirmEmail")}</h1>
+        <Alert variant="success">
+          {t("linkSent", { email: formState.email })} {t("sameBrowser")}
+        </Alert>
+      </FormContainer>
+    );
+  }
 
   return (
     <FormContainer xs={12} md={6} className="justify-content-md-center">

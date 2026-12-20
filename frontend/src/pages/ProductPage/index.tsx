@@ -12,8 +12,7 @@ import {
   Container,
 } from "react-bootstrap";
 import moment from "moment";
-import { useCreateProductReviewMutation } from "../../store/apis/productApi";
-import { useProduct } from "../../convex/products";
+import { useAddReview, useProduct } from "../../convex/products";
 import Rating from "../../components/Rating";
 import Loader from "../../components/Loader";
 import { useAuth } from "../../store";
@@ -40,7 +39,7 @@ const ProductPage = () => {
       error: errorProductReview,
       isSuccess: successProductReview,
     },
-  ] = useCreateProductReviewMutation();
+  ] = useAddReview();
 
   const { userInfo } = useAuth();
 

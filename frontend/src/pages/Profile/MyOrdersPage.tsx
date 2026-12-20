@@ -1,13 +1,13 @@
 import { Alert, Container } from "react-bootstrap";
 import Loader from "../../components/Loader";
-import { useGetMyOrdersQuery } from "../../store/apis/orderApi";
+import { useMyOrders } from "../../convex/orders";
 import getErrorString from "../../store/errorHandling/getErrorString";
 import OrderTable from "../../components/OrderTable";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const MyOrdersPage: React.FC = () => {
-  const { data: orders, error, isLoading, isError } = useGetMyOrdersQuery();
+  const { data: orders, error, isLoading } = useMyOrders();
 
   const { t } = useTranslation("order");
 
@@ -16,7 +16,7 @@ const MyOrdersPage: React.FC = () => {
         <h2>{t("myOrders")}</h2>
         {isLoading ? (
           <Loader />
-        ) : isError ? (
+        ) : error ? (
           <Alert variant="danger">{getErrorString(error)}</Alert>
         ) : orders && orders.length > 0 ? (
           <OrderTable filteredOrders={orders} />

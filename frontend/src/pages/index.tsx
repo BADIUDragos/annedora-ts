@@ -13,6 +13,7 @@ import MyOrdersPage from "./Profile/MyOrdersPage";
 import RegisterPage from "./Profile/RegisterPage";
 import OrderPage from "./OrderPage";
 import ResetPasswordPage from "./PasswordReset/ResetPasswordPage"
+import ValidateEmailPage from "./Profile/ValidateEmailPage"
 import ChangePasswordPage from "./PasswordReset/ChangePasswordPage"
 
 export {
@@ -31,5 +32,6 @@ export {
   RegisterPage,
   OrderPage,
   ResetPasswordPage,
-  ChangePasswordPage
+  ChangePasswordPage,
+  ValidateEmailPage
 };

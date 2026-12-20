@@ -1,13 +1,13 @@
 import moment from "moment";
 import { Button, Pagination, Table } from "react-bootstrap";
 import { LinkContainer } from "react-router-bootstrap";
-import { CreatedOrder } from "../store/interfaces/orderInterfaces";
+import type { OrderRow } from "../convex/orders";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaCheck, FaTimes } from "react-icons/fa";
 
 interface OrderTableProps {
-  filteredOrders: CreatedOrder[];
+  filteredOrders: OrderRow[];
 }
 
 const OrderTable: React.FC<OrderTableProps> = ({ filteredOrders }) => {
@@ -88,7 +88,7 @@ const OrderTable: React.FC<OrderTableProps> = ({ filteredOrders }) => {
           </tr>
         </thead>
         <tbody>
-          {currentOrders.map((order: CreatedOrder) => (
+          {currentOrders.map((order: OrderRow) => (
             <tr key={order.id}>
               <td>{order.id}</td>
               <td>{order.user && order.user.first_name}</td>

@@ -1,10 +1,10 @@
 // Brings Django's records over. All internal: run with `npx convex run`, never from a browser.
 // Each can be run again: a record that is already here is updated, not added twice.
 import { createFunctionHandle } from "convex/server";
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 import { components, internal } from "./_generated/api";
-import { env, internalMutation } from "./_generated/server";
-import { productFields } from "./schema";
+import { env, internalMutation, type MutationCtx } from "./_generated/server";
+import { orderFields, productFields, reviewFields } from "./schema";
 
 export const importProducts = internalMutation({
   args: { products: v.array(productFields) },
@@ -92,5 +92,87 @@ export const importUser = internalMutation({
     // Convex Auth keeps the list of user ids it may sign in.
     await ctx.runMutation(components.auth.public.markUserIdCreated, { userId });
     return { userId, added: true };
+  },
+});
+
+// Stops the import rather than adding a record whose customer is missing.
+const importedUserId = async (ctx: MutationCtx, record: string, legacyId?: number) => {
+  if (legacyId === undefined) return undefined;
+  const user = await ctx.db
+    .query("users")
+    .withIndex("by_legacyId", (q) => q.eq("legacyId", legacyId))
+    .unique();
+  if (!user) throw new Error(`${record}: user ${legacyId} has not been imported.`);
+  return user._id;
+};
+
+// Run after the users and products. A product's rating and review count come with the product.
+export const importReviews = internalMutation({
+  args: {
+    reviews: v.array(
+      reviewFields.omit("legacyId", "productId", "userId").extend({
+        legacyId: v.number(),
+        productLegacyId: v.number(),
+        userLegacyId: v.optional(v.number()),
+      }),
+    ),
+  },
+  returns: v.object({ added: v.number(), updated: v.number() }),
+  handler: async (ctx, { reviews }) => {
+    let added = 0;
+    for (const { productLegacyId, userLegacyId, ...review } of reviews) {
+      const product = await ctx.db
+        .query("products")
+        .withIndex("by_legacyId", (q) => q.eq("legacyId", productLegacyId))
+        .unique();
+      if (!product) {
+        throw new Error(`Review ${review.legacyId}: product ${productLegacyId} has not been imported.`);
+      }
+      const userId = await importedUserId(ctx, `Review ${review.legacyId}`, userLegacyId);
+      const row = { ...review, productId: product._id, userId };
+      const existing = await ctx.db
+        .query("reviews")
+        .withIndex("by_legacyId", (q) => q.eq("legacyId", review.legacyId))
+        .unique();
+      if (existing) {
+        await ctx.db.replace("reviews", existing._id, row);
+      } else {
+        await ctx.db.insert("reviews", row);
+        added++;
+      }
+    }
+    return { added, updated: reviews.length - added };
+  },
+});
+
+const money = ["subtotalCents", "taxCents", "shippingCents", "totalCents"] as const;
+
+// Run after the users.
+export const importOrders = internalMutation({
+  args: {
+    orders: v.array(orderFields.omit("userId").extend({ userLegacyId: v.optional(v.number()) })),
+  },
+  returns: v.object({ added: v.number(), updated: v.number() }),
+  handler: async (ctx, { orders }) => {
+    let added = 0;
+    for (const { userLegacyId, ...order } of orders) {
+      const amounts = [...money.map((key) => order[key]), ...order.items.map((item) => item.priceCents)];
+      if (!amounts.every((cents) => Number.isInteger(cents) && cents >= 0)) {
+        throw new Error(`Order ${order.legacyId} has an amount that is not whole cents.`);
+      }
+      const userId = await importedUserId(ctx, `Order ${order.legacyId}`, userLegacyId);
+      const row: Infer<typeof orderFields> = { ...order, userId };
+      const existing = await ctx.db
+        .query("orders")
+        .withIndex("by_legacyId", (q) => q.eq("legacyId", order.legacyId))
+        .unique();
+      if (existing) {
+        await ctx.db.replace("orders", existing._id, row);
+      } else {
+        await ctx.db.insert("orders", row);
+        added++;
+      }
+    }
+    return { added, updated: orders.length - added };
   },
 });

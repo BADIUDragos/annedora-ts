@@ -1,4 +1,4 @@
-import { UserInfoState } from "../../store/interfaces/authInterfaces";
+import type { SessionUser } from "../../convex/session";
 
 export interface IAuthorizationRequirements {
   requiredPermissions?: string[];
@@ -6,7 +6,7 @@ export interface IAuthorizationRequirements {
 }
 
 const isAuthorized = (
-  userInfo: UserInfoState | null, 
+  userInfo: SessionUser | null, 
   { requiredPermissions = [], requiredStaff = false }: IAuthorizationRequirements
 ): boolean => {
   

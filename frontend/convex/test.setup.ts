@@ -3,9 +3,10 @@ import emailTest from "@convex-dev/auth/components/email/test";
 import passwordTest from "@convex-dev/auth/components/password/test";
 import authTest from "@convex-dev/auth/test";
 import { convexTest } from "convex-test";
+import { api, internal } from "./_generated/api";
 import schema from "./schema";
 
-const modules = import.meta.glob(["./**/*.ts", "./**/*.js", "!./**/*.test.ts", "!./**/*.d.ts", "!./test.setup.ts"]);
+const modules = import.meta.glob(["./**/*.ts", "./**/*.js", "!./**/*.test.ts", "!./**/*.d.ts", "!./test.setup.ts", "!./*.test.data.ts"]);
 
 export function start() {
   const t = convexTest(schema, modules);
@@ -17,3 +18,27 @@ export function start() {
 }
 
 export const sessionIdentity = authTest.sessionIdentity;
+
+export type T = ReturnType<typeof start>;
+
+export const password = "quilt-Zebra-91-harbour";
+
+// The code in the last link emailed to this address.
+export async function linkCode(t: T, to: string) {
+  const text = await t.query(internal.emails.lastUnsent, { to });
+  return decodeURIComponent(text!.match(/[?&]code=([^\s&]+)/)![1]);
+}
+
+// Registers, opens the emailed link and gives a name, as the pages do. Returns the signed-in person.
+export async function register(t: T, email: string, name: string) {
+  const asked = await t.mutation(api.auth.signUpWithEmailPassword, { email, password });
+  if (!asked.success) throw new Error(asked.userError.error);
+  const done = await t.mutation(api.auth.completeSignUpWithEmailPassword, {
+    emailCode: await linkCode(t, email),
+    browserSecret: asked.browserSecret,
+  });
+  if (done.status !== "complete") throw new Error(done.userError.error);
+  const person = t.withIdentity(sessionIdentity(done.tokens));
+  await person.mutation(api.users.setName, { name });
+  return person;
+}

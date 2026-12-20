@@ -1,21 +1,8 @@
 import { expect, test } from "vitest";
 import { api, internal } from "./_generated/api";
+import { honey } from "./products.test.data";
 import { start } from "./test.setup";
 
-const honey = {
-  legacyId: 12,
-  name: "Honey",
-  frenchName: "Miel",
-  imageUrl: "https://example.com/honey.jpg",
-  category: "honey" as const,
-  description: "Wildflower",
-  frenchDescription: "Fleurs sauvages",
-  rating: 0,
-  numReviews: 0,
-  priceCents: 1595,
-  countInStock: 4,
-  collectsTax: false,
-};
 const candle = { ...honey, legacyId: 3, name: "Candle", category: "candles" as const };
 
 test("anyone can read products, in the order of their old numbers", async () => {

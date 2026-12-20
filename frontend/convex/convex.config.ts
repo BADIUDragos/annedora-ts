@@ -12,6 +12,9 @@ const app = defineApp({
     SENDER_EMAIL: v.optional(v.string()),
     // The shop's address, which emailed links open.
     SITE_URL: v.optional(v.string()),
+    // Where the contact form goes. The form refuses to send without this and the reCAPTCHA secret.
+    SHOP_EMAIL: v.optional(v.string()),
+    RECAPTCHA_SECRET_KEY: v.optional(v.string()),
   },
 });
 

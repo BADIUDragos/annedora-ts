@@ -27,8 +27,56 @@ export const productFields = v.object({
   collectsTax: v.boolean(),
 });
 
+// An order keeps its own copy of what was bought and where it went, so later edits don't change it.
+export const orderFields = v.object({
+  legacyId: v.number(),
+  userId: v.optional(v.id("users")),
+  items: v.array(
+    v.object({
+      // Missing when the product was deleted.
+      productLegacyId: v.optional(v.number()),
+      name: v.string(),
+      imageUrl: v.string(),
+      quantity: v.number(),
+      priceCents: v.number(),
+    }),
+  ),
+  address: v.optional(v.object({ address: v.string(), city: v.string(), postalCode: v.string() })),
+  option: v.union(v.literal("Shipping"), v.literal("Pick-up")),
+  subtotalCents: v.number(),
+  taxCents: v.number(),
+  shippingCents: v.number(),
+  totalCents: v.number(),
+  // Dates are milliseconds in UTC. A step that has not happened has no date.
+  createdAt: v.number(),
+  paidAt: v.optional(v.number()),
+  shippedAt: v.optional(v.number()),
+  deliveredAt: v.optional(v.number()),
+  cancelledAt: v.optional(v.number()),
+});
+
+export const reviewFields = v.object({
+  // Only on reviews that came from Django.
+  legacyId: v.optional(v.number()),
+  productId: v.id("products"),
+  userId: v.optional(v.id("users")),
+  name: v.string(),
+  rating: v.number(),
+  comment: v.string(),
+  createdAt: v.number(),
+});
+
 export default defineSchema({
   products: defineTable(productFields).index("by_legacyId", ["legacyId"]),
+
+  orders: defineTable(orderFields)
+    .index("by_legacyId", ["legacyId"])
+    .index("by_userId_and_legacyId", ["userId", "legacyId"]),
+
+  reviews: defineTable(reviewFields)
+    .index("by_legacyId", ["legacyId"])
+    .index("by_productId_and_createdAt", ["productId", "createdAt"])
+    .index("by_productId_and_userId", ["productId", "userId"]),
 
   // Emails, passwords and sessions are in the Convex Auth components, not here.
   users: defineTable({
