@@ -30,10 +30,7 @@ class ProductRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
     def get_permissions(self):
         if self.request.method == 'GET':
             return []
-        elif self.request.method == 'DELETE':
-            return [IsAuthenticated(), IsAdminUser()]
-        else:
-            return [IsAuthenticated()]
+        return [IsAuthenticated(), IsAdminUser()]
 
 
 @api_view(['POST'])
