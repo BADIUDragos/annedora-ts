@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Container, Row, Col, Dropdown } from "react-bootstrap";
-import { useListProductsQuery } from "../../store/apis/productApi";
+import { useProducts } from "../../convex/products";
 import Product from "./Product";
 import Loader from "../../components/Loader";
 import { useTranslation } from "react-i18next";
@@ -16,7 +16,7 @@ const ProductsPage: React.FC = () => {
   const categoryFromUrl = searchParams.get("category") || "All Products";
   const [selectedCategory, setSelectedCategory] = useState(categoryFromUrl);
 
-  const { data: products, isLoading } = useListProductsQuery();
+  const { data: products, isLoading } = useProducts();
 
   useEffect(() => {
     if (categoryFromUrl !== selectedCategory) {

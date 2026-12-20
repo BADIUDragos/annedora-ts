@@ -12,10 +12,8 @@ import {
   Container,
 } from "react-bootstrap";
 import moment from "moment";
-import {
-  useGetProductByIdQuery,
-  useCreateProductReviewMutation,
-} from "../../store/apis/productApi";
+import { useCreateProductReviewMutation } from "../../store/apis/productApi";
+import { useProduct } from "../../convex/products";
 import Rating from "../../components/Rating";
 import Loader from "../../components/Loader";
 import { useAuth } from "../../store";
@@ -34,10 +32,7 @@ const ProductPage = () => {
 
   const { t, i18n } = useTranslation("product");
 
-  const {
-    data: product,
-    isSuccess,
-  } = useGetProductByIdQuery(Number(id));
+  const { data: product } = useProduct(Number(id));
   const [
     createProductReview,
     {
@@ -78,7 +73,7 @@ const ProductPage = () => {
     if (product) {
       setProductData(product);
     }
-  }, [successProductReview, product, isSuccess]);
+  }, [successProductReview, product]);
 
   const addToCartHandler = () => {
     const cartItem: CartItem = {
